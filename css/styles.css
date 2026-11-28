@@ -104,7 +104,22 @@ button { cursor: pointer; }
 .hello { margin: 0; font-size: clamp(22px, 3.4vw, 34px); font-weight: 900; letter-spacing: -.02em; line-height: 1.1; }
 .hello span { background: linear-gradient(90deg, var(--accent), var(--accent-2) 60%, var(--L)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .subtitle { margin: 6px 0 0; color: var(--muted); font-weight: 700; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
-.save-state { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-2); }
+.save-state { font: inherit; font-size: 12px; font-weight: 800; padding: 3px 10px 3px 22px; border-radius: 999px; border: 0; background: var(--accent-soft); color: var(--accent-2); cursor: pointer; position: relative; }
+.save-state::before, .dot-state { content: ''; position: absolute; left: 9px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--ok); }
+.save-state.sync-ro::before { background: var(--hol-free); }
+.save-state.sync-loading::before, .save-state.sync-saving::before, .dot-state.sync-loading, .dot-state.sync-saving { background: var(--accent); animation: blink .9s ease-in-out infinite alternate; }
+.save-state.sync-error, .dot-state.sync-error { color: var(--bad); }
+.save-state.sync-error::before, .dot-state.sync-error { background: var(--bad); }
+@keyframes blink { to { opacity: .25; } }
+.sync-line { position: relative; margin: 0; padding-left: 16px; font-weight: 800; font-size: 13.5px; }
+.dot-state { left: 2px; }
+.sync-box { padding: 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
+.sync-box legend { float: left; width: 100%; margin-bottom: 10px; }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.steps a { color: var(--accent-2); font-weight: 800; word-break: break-all; }
+.steps b { color: var(--text); }
+.ro-note { margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--hol-free) 14%, transparent); border: 1px dashed color-mix(in srgb, var(--hol-free) 60%, transparent); font-size: 13px; font-weight: 700; }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .btn {

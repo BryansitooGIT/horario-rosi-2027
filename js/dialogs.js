@@ -44,7 +44,10 @@ const DayModal = {
     const r = Sched.resolve(k);
     App.$('dayEyebrow').textContent = `Semana del ciclo · ${idText(r.id)}`;
     App.$('dayTitle').textContent = U.cap(U.longDate(k));
-    App.$('dayBody').innerHTML = `<div class="chips">
+    const readOnly = !Sync.token;
+    DayModal.form.querySelector('[type="submit"]').disabled = readOnly;
+    App.$('dayReset').disabled = readOnly;
+    App.$('dayBody').innerHTML = `${readOnly ? '<p class="ro-note">Solo lectura en este dispositivo. Activa la edición en <b>Ajustes</b> para guardar cambios.</p>' : ''}<div class="chips">
 <span class="chip">${r.base === 'X' ? 'Rotación: sin turno asignado' : `Rotación: ${SHIFTS[r.base].name} (${r.base})`}</span>
 ${r.modified ? '<span class="chip accent">Modificado</span>' : ''}
 ${r.holiday ? `<span class="chip chip-hol">★ ${U.esc(r.holiday.name)}</span>` : ''}
@@ -252,9 +255,28 @@ const SettingsDialog = {
       return `<label class="radio"><input type="radio" name="${name}" value="${id}" ${current === id ? 'checked' : ''}><span>${s.start} - ${s.end}</span><em>${U.fmtH(U.duration(s.start, s.end))}</em></label>`;
     }).join('');
   },
+  syncHtml() {
+    const status = `<p class="sync-line"><span class="dot-state sync-${Sync.state}"></span>${U.esc(Sync.label())}${Sync.message ? ` · ${U.esc(Sync.message)}` : ''}</p>`;
+    if (Sync.token) {
+      return `<fieldset class="field sync-box"><legend>Sincronización entre dispositivos</legend>${status}
+<p class="hint">Edición activada en este dispositivo. Los cambios se guardan en GitHub y se ven igual desde cualquier dispositivo con el enlace.</p>
+<div class="row"><button type="button" class="btn" data-act="sync-now"><svg class="ic"><use href="#i-reset"/></svg>Sincronizar ahora</button><button type="button" class="btn danger" data-act="sync-off">Desactivar edición aquí</button></div></fieldset>`;
+    }
+    return `<fieldset class="field sync-box"><legend>Sincronización entre dispositivos</legend>${status}
+<p class="hint">Este dispositivo está en modo solo lectura: ve siempre el horario actualizado, pero no puede cambiarlo. Para editar, pega una vez un token de GitHub:</p>
+<ol class="steps">
+<li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> con la cuenta ${Sync.OWNER}.</li>
+<li>Ponle un nombre y una caducidad (por ejemplo, 1 año).</li>
+<li>En «Repository access» elige «Only select repositories» y marca <b>${Sync.REPO}</b>.</li>
+<li>En «Permissions» › «Repository permissions» › «Contents» elige <b>Read and write</b>.</li>
+<li>Pulsa «Generate token», cópialo y pégalo aquí.</li>
+</ol>
+<div class="row"><input class="input" type="password" name="ghToken" placeholder="github_pat_…" autocomplete="off" spellcheck="false" aria-label="Token de GitHub"><button type="button" class="btn primary" data-act="sync-on">Activar edición</button></div>
+<p class="hint">El token solo se guarda en este navegador y solo se envía a api.github.com.</p></fieldset>`;
+  },
   render() {
     const s = Store.state;
-    App.$('setBody').innerHTML = `<fieldset class="field"><legend>Horario por defecto · Mañana (M)</legend><div class="options two">${SettingsDialog.radios('defM', ['m7', 'm8'], s.defaults.M)}</div></fieldset>
+    App.$('setBody').innerHTML = `${SettingsDialog.syncHtml()}<fieldset class="field"><legend>Horario por defecto · Mañana (M)</legend><div class="options two">${SettingsDialog.radios('defM', ['m7', 'm8'], s.defaults.M)}</div></fieldset>
 <fieldset class="field"><legend>Horario por defecto · Tarde (T)</legend><div class="options two">${SettingsDialog.radios('defT', ['t14', 't15'], s.defaults.T)}</div></fieldset>
 <p class="hint">Se aplica a todos los días que no tengan un horario concreto. La Noche (N) es fija: 22:00 - 07:00 (9h).</p>
 <div class="field-grid">
@@ -282,16 +304,37 @@ const SettingsDialog = {
       else return;
       App.commit('Ajustes guardados');
     });
-    body.addEventListener('click', e => {
+    body.addEventListener('click', async e => {
       const act = e.target.closest('[data-act]');
       if (!act) return;
-      if (act.dataset.act === 'reset-all' && confirm('¿Restablecer todo el calendario a la rotación original? Se conservarán las notas y los festivos.')) {
+      if (act.dataset.act === 'sync-on') {
+        act.disabled = true;
+        await Sync.connect(body.querySelector('[name="ghToken"]').value);
+        SettingsDialog.render();
+        return;
+      }
+      if (act.dataset.act === 'sync-now') {
+        act.disabled = true;
+        if (Sync.hasPending()) await Sync.push();
+        else await Sync.pull(true);
+        SettingsDialog.render();
+        return;
+      }
+      if (act.dataset.act === 'sync-off') {
+        if (Sync.hasPending() && !confirm('Hay cambios que aún no se han guardado en la nube y se perderán. ¿Desactivar la edición igualmente?')) return;
+        await Sync.disconnect();
+        SettingsDialog.render();
+        App.toast('Edición desactivada en este dispositivo');
+        return;
+      }
+      if (act.dataset.act === 'reset-all' && confirm('¿Restablecer todo el calendario a la rotación original en todos los dispositivos? Se conservarán las notas y los festivos.')) {
         Sched.resetAll();
         App.commit('Calendario restablecido');
       }
-      if (act.dataset.act === 'wipe' && confirm('¿Borrar todos los datos (cambios, notas, festivos y ajustes)? Esta acción no se puede deshacer.')) {
+      if (act.dataset.act === 'wipe' && confirm('¿Borrar todos los datos (cambios, notas, festivos y ajustes) en todos los dispositivos? Esta acción no se puede deshacer.')) {
+        const keep = { theme: Store.state.theme, view: Store.state.view, cursor: Store.state.cursor };
         Store.wipe();
-        Store.state = Store.fresh();
+        Store.state = { ...Store.fresh(), ...keep };
         App.commit('Datos borrados');
         SettingsDialog.render();
       }
