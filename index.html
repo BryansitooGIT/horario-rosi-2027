@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#160c12">
+<title>Horario 2027 · Rosi López Jaimez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+</svg>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="avatar" aria-hidden="true">RL</div>
+    <div class="brand-text">
+      <h1 class="hello">Hola, <span>Rosi López Jaimez</span></h1>
+      <p class="subtitle">Tu horario laboral 2027 · Rotación de 21 semanas <span class="save-state" id="saveState">Guardado automático activado</span></p>
+    </div>
+  </div>
+  <nav class="actions" aria-label="Acciones">
+    <button type="button" class="btn ghost" id="btnHolidays" title="Gestionar festivos"><svg class="ic"><use href="#i-star"/></svg><span>Festivos</span></button>
+    <button type="button" class="btn ghost" id="btnIcs" title="Exportar a calendario (.ics)"><svg class="ic"><use href="#i-cal"/></svg><span>Exportar .ics</span></button>
+    <button type="button" class="btn ghost" id="btnPrint" title="Imprimir o guardar en PDF"><svg class="ic"><use href="#i-print"/></svg><span>Imprimir / PDF</span></button>
+    <button type="button" class="btn ghost" id="btnExport" title="Exportar copia de seguridad JSON"><svg class="ic"><use href="#i-down"/></svg><span>Copia JSON</span></button>
+    <button type="button" class="btn ghost" id="btnImport" title="Importar copia de seguridad JSON"><svg class="ic"><use href="#i-up"/></svg><span>Importar</span></button>
+    <button type="button" class="btn ghost" id="btnSettings" title="Ajustes"><svg class="ic"><use href="#i-gear"/></svg><span>Ajustes</span></button>
+    <button type="button" class="icon-btn" id="btnTheme" title="Cambiar tema" aria-label="Cambiar entre modo oscuro y claro"><svg class="ic"><use href="#i-sun"/></svg></button>
+  </nav>
+</header>
+
+<section class="legend-bar" id="legend" aria-label="Leyenda y filtros"></section>
+
+<div class="swap-banner" id="swapBanner" hidden>
+  <div>
+    <svg class="ic"><use href="#i-swap"/></svg>
+    <span id="swapText"></span>
+    <button type="button" class="btn sm" id="swapCancel">Cancelar</button>
+  </div>
+</div>
+
+<main class="layout">
+  <section class="panel calendar-panel">
+    <div class="toolbar">
+      <div class="seg" id="viewTabs" role="tablist">
+        <button type="button" data-view="year" role="tab">Año</button>
+        <button type="button" data-view="month" role="tab">Mes</button>
+        <button type="button" data-view="week" role="tab">Semana</button>
+      </div>
+      <div class="nav">
+        <button type="button" class="icon-btn" id="prev" aria-label="Anterior"><svg class="ic"><use href="#i-left"/></svg></button>
+        <h2 id="periodTitle"></h2>
+        <button type="button" class="icon-btn" id="next" aria-label="Siguiente"><svg class="ic"><use href="#i-right"/></svg></button>
+        <button type="button" class="btn ghost sm" id="today">Hoy</button>
+      </div>
+      <button type="button" class="btn" id="btnSwap"><svg class="ic"><use href="#i-swap"/></svg>Intercambiar</button>
+    </div>
+    <div class="print-title">Horario laboral 2027 · Rosi López Jaimez</div>
+    <div id="view" class="view"></div>
+  </section>
+  <aside class="dashboard" id="dashboard" aria-label="Resumen y estadísticas"></aside>
+</main>
+
+<dialog id="dayDialog" class="dialog">
+  <form id="dayForm" class="dialog-inner" autocomplete="off">
+    <header class="dialog-head">
+      <div>
+        <p class="eyebrow" id="dayEyebrow"></p>
+        <h3 id="dayTitle"></h3>
+      </div>
+      <button type="button" class="icon-btn" data-close aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="dialog-body" id="dayBody"></div>
+    <footer class="dialog-foot">
+      <button type="button" class="btn ghost" id="dayReset"><svg class="ic"><use href="#i-reset"/></svg>Restablecer día</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn ghost" data-close>Cancelar</button>
+      <button type="submit" class="btn primary"><svg class="ic"><use href="#i-check"/></svg>Guardar</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog id="holDialog" class="dialog wide">
+  <div class="dialog-inner">
+    <header class="dialog-head">
+      <div>
+        <p class="eyebrow">España · Andalucía · Málaga</p>
+        <h3>Festivos 2027</h3>
+        <p class="hint" id="holCount"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="dialog-body">
+      <form id="holForm" class="hol-add">
+        <input class="input" type="date" name="date" min="2027-01-01" max="2027-12-31" required aria-label="Fecha">
+        <input class="input" type="text" name="name" placeholder="Nombre del festivo" required aria-label="Nombre">
+        <select class="input" name="scope" aria-label="Ámbito">
+          <option>Nacional</option>
+          <option>Autonómico</option>
+          <option>Local Málaga</option>
+          <option>Otro</option>
+        </select>
+        <button type="submit" class="btn primary">Añadir</button>
+      </form>
+      <div id="holList" class="hol-list"></div>
+    </div>
+    <footer class="dialog-foot">
+      <button type="button" class="btn ghost" id="holRestore"><svg class="ic"><use href="#i-reset"/></svg>Restaurar festivos oficiales</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-close>Cerrar</button>
+    </footer>
+  </div>
+</dialog>
+
+<dialog id="setDialog" class="dialog">
+  <div class="dialog-inner">
+    <header class="dialog-head">
+      <div>
+        <p class="eyebrow">Configuración</p>
+        <h3>Ajustes del horario</h3>
+      </div>
+      <button type="button" class="icon-btn" data-close aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="dialog-body" id="setBody"></div>
+    <footer class="dialog-foot">
+      <span class="spacer"></span>
+      <button type="button" class="btn primary" data-close>Listo</button>
+    </footer>
+  </div>
+</dialog>
+
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/utils.js"></script>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/schedule.js"></script>
+<script src="js/views.js"></script>
+<script src="js/dialogs.js"></script>
+<script src="js/exporter.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
