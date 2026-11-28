@@ -23,7 +23,7 @@ const ROTATION = {
   17: 'NNLLMTT',
   18: 'TTLTMLL',
   19: 'TMMLLNN',
-  20: 'LLTMMMM',
+  20: 'LLLTMMM',
   21: 'MLLTTTT'
 };
 
