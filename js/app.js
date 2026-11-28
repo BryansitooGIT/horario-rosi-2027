@@ -13,7 +13,6 @@ const App = {
     SettingsDialog.bind();
     App.bind();
     App.render();
-    Sync.init();
   },
   bounds() {
     const s = Store.state;
@@ -51,15 +50,9 @@ const App = {
       : 'Modo intercambio: elige el primer día del calendario.';
   },
   commit(msg) {
-    if (!Sync.token && Sync.isDirty()) {
-      Sync.revert();
-      App.render();
-      App.toast('Modo solo lectura: activa la edición en Ajustes para guardar cambios');
-      return;
-    }
-    Store.save();
+    const ok = Store.save();
     App.render();
-    if (Sync.hasPending()) Sync.schedule();
+    App.$('saveState').textContent = ok ? `Guardado automáticamente · ${U.clock()}` : 'No se pudo guardar en este navegador';
     if (msg) App.toast(msg);
   },
   toast(msg) {
@@ -162,7 +155,6 @@ const App = {
     App.$('swapCancel').addEventListener('click', () => App.toggleSwap(false));
     App.$('btnHolidays').addEventListener('click', HolidayDialog.open);
     App.$('btnSettings').addEventListener('click', SettingsDialog.open);
-    App.$('syncState').addEventListener('click', SettingsDialog.open);
     App.$('btnIcs').addEventListener('click', Exporter.downloadIcs);
     App.$('btnPrint').addEventListener('click', () => window.print());
     App.$('btnExport').addEventListener('click', Exporter.downloadJson);
